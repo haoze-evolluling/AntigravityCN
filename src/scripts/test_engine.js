@@ -392,7 +392,7 @@ const translationCases = [
   { in: 'Thought for 4.2s', out: '思考了 4.2 秒' },
   { in: 'Thinking for 1.5s', out: '思考了 1.5 秒' },
   { in: 'Thinking...', out: '思考中...' },
-  { in: 'Working...', out: '处理中...' },
+  { in: 'Working...', out: '正在工作...' },
   { in: 'Setting up WSL: Ubuntu', out: '正在配置 WSL: Ubuntu' },
   { in: 'Connected to WSL: Debian', out: '已连接到 WSL: Debian' },
   { in: 'Installing into Ubuntu…', out: '正在安装到 Ubuntu…' },
