@@ -18,6 +18,9 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 
 $ErrorActionPreference = "Stop"
 
+# 始终以脚本所在的 src 目录为工作目录，支持从仓库根目录直接调用
+Set-Location -LiteralPath $PSScriptRoot
+
 function Pause-Exit {
     param([int]$ExitCode = 0)
     if (-not $NoPause) {
@@ -105,7 +108,7 @@ try {
             }
         }
     } else {
-        Write-Host "[OK] 应用图标已是最新，跳过重新生成 (使用 .\build.ps1 -ForceIcon 可强制重新生成)。" -ForegroundColor Green
+        Write-Host "[OK] 应用图标已是最新，跳过重新生成 (使用 -ForceIcon 可强制重新生成)。" -ForegroundColor Green
     }
 
     # 4.5 检查并构建模块化 preload.js 注入脚本
@@ -142,7 +145,7 @@ try {
 
         if ($CopyToRoot) {
             Copy-Item $binPath "AntigravityCN.exe" -Force
-            Write-Host "     已同步输出至根目录: AntigravityCN.exe" -ForegroundColor Green
+            Write-Host "     已同步输出至 src 目录: AntigravityCN.exe" -ForegroundColor Green
         }
 
         Write-Host ""

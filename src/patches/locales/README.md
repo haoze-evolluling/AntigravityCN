@@ -18,5 +18,5 @@
 1. **直接编辑对应模块**：根据功能界面打开对应的 `zh-CN/<模块名>.json`，直接新增或修改 `"English Text": "简体中文翻译"` 键值对。
 2. **无需额外编译步骤**：修改后运行测试 `go test ./...` 或执行汉化补丁时，Go Patcher 将在内存中即时合并并注入。
 3. **大小写自动兼容（方案1）**：运行时注入引擎已内置 `DICT_LOWER` 小写索引降级查找机制。对于同一英文词条，无需重复配置全小写、全大写或首字母大写变体（例如只需配置 `"Local": "本地"`，即可自动匹配并翻译 `"local"` 和 `"LOCAL"`）。
-4. **版本升级后的词典精简**：运行 `node scripts/prune_locales.js` 对照当前版本 UI 前端包审计词条，确认预览结果后加 `--write` 删除当前版本已不存在的旧词条。服务端下发或运行时拼接的词条请登记到 `scripts/locale_allowlist.json`。
+4. **版本升级后的词典精简**：运行 `node src/scripts/prune_locales.js` 对照当前版本 UI 前端包审计词条，确认预览结果后加 `--write` 删除当前版本已不存在的旧词条。服务端下发或运行时拼接的词条请登记到 `src/scripts/locale_allowlist.json`。
 

@@ -87,7 +87,7 @@ Google Antigravity 桌面客户端的简体中文汉化工具。提供 Windows �
 
 ## 词典维护
 
-汉化词典存放在 `patches/locales/zh-CN/` 目录下，按功能模块化维护：
+汉化词典存放在 `src/patches/locales/zh-CN/` 目录下，按功能模块化维护：
 
 - `通用.json`：全局基础操作、按钮、系统菜单、命令面板与常用提示。
 - `设置.json`：外观偏好、安全预设、终端沙箱、模型与配额限额等。
@@ -96,7 +96,7 @@ Google Antigravity 桌面客户端的简体中文汉化工具。提供 Windows �
 
 程序在汉化注入时会自动合并该目录下的所有 JSON 词典。如需补充翻译，直接在对应 JSON 文件中添加键值对即可。
 
-`scripts/` 目录下提供了辅助维护脚本：
+`src/scripts/` 目录下提供了辅助维护脚本：
 
 - `audit_locales.js`：检查词典冲突与格式变体。
 - `prune_locales.js`：对照当前版本 UI 前端包审计并删除未使用词条（`--write` 写回）。
@@ -115,42 +115,49 @@ Google Antigravity 桌面客户端的简体中文汉化工具。提供 Windows �
 
 ### 构建步骤
 
-在项目根目录下运行打包脚本：
+在仓库根目录下运行 `src` 目录中的打包脚本：
 
 ```powershell
 # 使用 PowerShell 构建（推荐）
-.\build.ps1
+.\src\build.ps1
 
 # 或使用批处理脚本
-.\build.bat
+.\src\build.bat
 ```
 
-构建成功后，可执行文件位于 `build/bin/AntigravityCN.exe`。
+构建成功后，可执行文件位于 `src/build/bin/AntigravityCN.exe`。
 
 ### 生成 Windows 安装包
 
-安装 NSIS 后，在项目根目录执行：
+安装 NSIS 后，在仓库根目录执行：
 
 ```powershell
-.\scripts\build-installer.ps1
+.\src\scripts\build-installer.ps1
 ```
 
-脚本会构建最新主程序并生成 `build/bin/AntigravityCN-Setup-4.0.0.exe`。如主程序已构建完成，可使用 `-SkipAppBuild` 跳过重复编译。
+脚本会构建最新主程序并生成 `src/build/bin/AntigravityCN-Setup-4.0.0.exe`。如主程序已构建完成，可使用 `-SkipAppBuild` 跳过重复编译。
 
 ## 项目结构
 
 ```text
-├─ frontend/              Vue 3 + TypeScript 工作台界面
-│  └─ src/
-│     ├─ components/     通用、仪表盘与设置组件
-│     ├─ composables/     汉化流程、主题、日志与通知逻辑
-│     └─ views/           汉化工作台与设置页
-├─ internal/
-│  ├─ asar/               ASAR 解包与封装
-│  └─ patcher/            路径检测、备份还原与补丁注入
-├─ patches/               汉化注入脚本与模块化词典
-├─ scripts/               构建、安装包与词典维护脚本
-└─ docs/                  README 界面预览资源
+├─ src/                         项目源码与构建配置
+│  ├─ main.go                   程序入口
+│  ├─ app.go                    桌面端应用绑定
+│  ├─ go.mod / go.sum           Go 模块配置
+│  ├─ wails.json                Wails 项目配置
+│  ├─ build.ps1 / build.bat     构建脚本
+│  ├─ build/                    构建资源（图标、清单等）
+│  ├─ frontend/                 Vue 3 + TypeScript 工作台界面
+│  │  └─ src/
+│  │     ├─ components/         通用、仪表盘与设置组件
+│  │     ├─ composables/        汉化流程、主题、日志与通知逻辑
+│  │     └─ views/              汉化工作台与设置页
+│  ├─ internal/
+│  │  ├─ asar/                  ASAR 解包与封装
+│  │  └─ patcher/               路径检测、备份还原与补丁注入
+│  ├─ patches/                  汉化注入脚本与模块化词典
+│  └─ scripts/                  构建、安装包与词典维护脚本
+└─ docs/                        README 界面预览资源
 ```
 
 ## 常见问题

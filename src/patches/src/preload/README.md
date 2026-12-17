@@ -1,4 +1,4 @@
-# Preload.js 模块化源码目录 (`patches/src/preload`)
+# Preload.js 模块化源码目录 (`src/patches/src/preload`)
 
 本目录存放用于修改/注入 Electron 应用的 Web UI 汉化与原型拦截引擎源码。
 为遵守单文件代码行数规范（< 600行）并保持清晰的代码组织结构，引擎按职责解耦为以下 5 个模块：
@@ -16,13 +16,13 @@
 在 Electron 沙箱（`sandbox: true`）与上下文隔离（`contextIsolation: true`）环境下，Preload 必须作为独立同步的单脚本执行。
 
 项目采用**“源码期模块化拆分，编译/注入期自动装配”**机制：
-1. **自动组装**：每次运行 `node scripts/test_engine.js` 测试或通过 `.\build.ps1` 打包时，会自动调用 `scripts/build_preload.js` 将上述模块拼装至 `patches/preload.js`。
+1. **自动组装**：每次运行 `node src/scripts/test_engine.js` 测试或通过 `.\src\build.ps1` 打包时，会自动调用 `src/scripts/build_preload.js` 将上述模块拼装至 `src/patches/preload.js`。
 2. **手工构建**：
    ```bash
-   node scripts/build_preload.js
+   node src/scripts/build_preload.js
    ```
 3. **测试验证**：
    ```bash
-   node scripts/test_engine.js
+   node src/scripts/test_engine.js
    ```
-4. **Patcher 无感知**：Go 语言端注入逻辑（`internal/patcher/patcher.go`）与 `embed.FS` 保持 100% 兼容。
+4. **Patcher 无感知**：Go 语言端注入逻辑（`src/internal/patcher/patcher.go`）与 `embed.FS` 保持 100% 兼容。

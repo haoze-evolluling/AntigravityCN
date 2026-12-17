@@ -6,7 +6,7 @@
 # 1. 编译构建产物 (Build Outputs)
 # ------------------------------------------
 # Wails 默认构建输出目录
-/build/bin/
+/src/build/bin/
 
 # 通用构建输出目录
 /bin/
@@ -28,10 +28,10 @@ node_modules/
 LearningObjects/
 
 # 前端构建产物 (由 Wails 打包集成)
-/frontend/dist/
+/src/frontend/dist/
 
 # 构建脚本依赖哈希校验临时文件
-/frontend/package.json.md5
+/src/frontend/package.json.md5
 
 # 本地环境变量配置文件
 .env.local
