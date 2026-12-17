@@ -16,8 +16,8 @@ import (
 )
 
 const (
-	appVersion      = "4.0.0"
-	appVersionLabel = "v4.0"
+	appVersion      = "5.0"
+	appVersionLabel = "5.0"
 	githubRepoURL   = "https://github.com/haoze-evolluling/AntigravityCN"
 
 	actionApply   = "apply"

@@ -30,7 +30,7 @@ func TestDashboardView(t *testing.T) {
 	tt.Advance(400 * time.Millisecond)
 
 	for _, want := range []string{
-		"AntigravityCN", "汉化工具", "v4.0", "汉化", "设置",
+		"AntigravityCN", "汉化工具", "5.0", "汉化", "设置",
 		"本地汉化管理", "汉化工作台", "已汉化",
 		"当前为简体中文界面，可更新补丁或随时还原官方英文原版。",
 		"汉化状态", "简体中文补丁已安装",
@@ -389,4 +389,10 @@ func TestScreenshots(t *testing.T) {
 	g.themeMode.Set("dark")
 	tt7 := ui.NewTester(g.view, 900, 600)
 	save("dashboard-narrow.png", tt7)
+
+	// 浅色 · 已汉化（用于 README 应用预览）
+	h := newTestApp()
+	h.themeMode.Set("light")
+	tt8 := ui.NewTester(h.view, 1000, 680)
+	save("dashboard-light.png", tt8)
 }

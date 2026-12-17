@@ -1,11 +1,10 @@
 @echo off
 setlocal
-cd /d "%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1" %*
-set EXIT_CODE=%ERRORLEVEL%
-if %EXIT_CODE% NEQ 0 (
-    echo.
-    echo [Build Error] Exit Code: %EXIT_CODE%
-    pause
+set "SCRIPT_DIR=%~dp0"
+where pwsh >nul 2>nul
+if not errorlevel 1 (
+    pwsh -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%build.ps1" %*
+) else (
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%build.ps1" %*
 )
-exit /b %EXIT_CODE%
+exit /b %errorlevel%
