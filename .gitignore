@@ -5,8 +5,10 @@
 # ------------------------------------------
 # 1. 编译构建产物 (Build Outputs)
 # ------------------------------------------
-# Wails 默认构建输出目录
-/src/build/bin/
+# MyGo 构建输出目录与临时资源
+/src/out/
+/src/.mygo/
+/src/mygo_windows_*.syso
 
 # 通用构建输出目录
 /bin/
@@ -21,17 +23,11 @@
 *.dylib
 
 # ------------------------------------------
-# 2. 前端依赖与临时缓存 (Frontend & Node.js)
+# 2. 依赖与临时缓存 (Dependencies & Temp)
 # ------------------------------------------
 # 依赖包目录
 node_modules/
 LearningObjects/
-
-# 前端构建产物 (由 Wails 打包集成)
-/src/frontend/dist/
-
-# 构建脚本依赖哈希校验临时文件
-/src/frontend/package.json.md5
 
 # 本地环境变量配置文件
 .env.local

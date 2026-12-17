@@ -4,7 +4,7 @@ Google Antigravity 简体中文汉化工具 · v4.0.0
 
 ![AntigravityCN 界面预览](docs/app-preview.png)
 
-AntigravityCN 是面向 Windows 的 Google Antigravity 桌面端简体中文汉化工具，基于 Wails v2（Go + Vue 3）构建。它直接修改 Antigravity 的 `app.asar`：向 Electron 界面注入汉化引擎与简体中文词典，并修补原生菜单、托盘、对话框等界面文案。首次汉化前会自动备份官方原版文件，可随时还原。
+AntigravityCN 是面向 Windows 的 Google Antigravity 桌面端简体中文汉化工具，基于 MyGo（纯 Go 原生 UI）构建。它直接修改 Antigravity 的 `app.asar`：向 Electron 界面注入汉化引擎与简体中文词典，并修补原生菜单、托盘、对话框等界面文案。首次汉化前会自动备份官方原版文件，可随时还原。
 
 本项目为非官方社区项目，与 Google 无关。GitHub 仓库：<https://github.com/haoze-evolluling/AntigravityCN>。
 
@@ -84,10 +84,19 @@ AntigravityCN/
 ├── docs/
 │   └── app-preview.png          # 界面预览图
 └── src/
-    ├── main.go                  # 程序入口：Wails 窗口、嵌入资源与 CLI 参数
-    ├── app.go                   # 暴露给前端的 Wails 绑定方法
-    ├── build.ps1 / build.bat    # 便携版构建脚本
-    ├── wails.json               # Wails 项目配置（产品名、版本 4.0.0）
+    ├── main.go                  # 程序入口：MyGo 启动、嵌入资源与 CLI 参数
+    ├── app.go                   # 应用状态、日志、主题与后台任务逻辑
+    ├── theme.go                 # Material Design 3 色板与浅色/深色主题
+    ├── icons.go                 # 内嵌 Material Symbols Rounded 图标
+    ├── ui_shell.go              # 侧栏、标题栏、内容区与弹窗壳层
+    ├── ui_dashboard.go          # 汉化工作台页面
+    ├── ui_settings.go           # 设置页面
+    ├── ui_components.go         # 原生 UI 公共组件（按钮、徽章、卡片等）
+    ├── ui_view_test.go          # 原生 UI 视图与交互测试
+    ├── mygo.json                # MyGo 项目配置（产品名、版本 4.0.0）
+    ├── assets/                  # 项目 Logo 与 Material Symbols Rounded 图标
+    ├── resources/icon.png       # 应用图标
+    ├── build.ps1 / build.bat    # 构建脚本
     ├── internal/
     │   ├── asar/                # ASAR 解析、解包与重新打包
     │   └── patcher/             # 补丁、还原、缓存清理与进程处理
@@ -95,8 +104,7 @@ AntigravityCN/
     │   ├── preload.js           # 由模块组装而成的汉化引擎（生成物）
     │   ├── src/preload/         # 汉化引擎分模块源码
     │   └── locales/zh-CN/       # 简体中文词典（4 个 JSON 模块）
-    ├── scripts/                 # 构建、词典审计与图标生成等辅助脚本
-    └── frontend/                # Vue 3 + Vite 前端界面
+    └── scripts/                 # preload 组装、词典审计等辅助脚本
 ```
 
 目录细节参见 [preload 源码说明](src/patches/src/preload/README.md)、[词典说明](src/patches/locales/README.md) 与 [脚本说明](src/scripts/README.md)。
@@ -106,10 +114,9 @@ AntigravityCN/
 ### 环境要求
 
 - Windows
-- Go 1.25+（见 `src/go.mod`）
-- Wails CLI v2：`go install github.com/wailsapp/wails/v2/cmd/wails@latest`
-- Node.js 与 npm（构建前端及运行辅助脚本）
-- NSIS（仅构建安装包时需要）
+- Go 1.27.3+（见 `src/go.mod`，MyGo 要求）
+- Node.js（仅运行 preload 组装与词典维护脚本时需要）
+- NSIS（`go tool mygo build` 构建安装包时如未安装会自动下载）
 
 ### 构建
 
@@ -121,36 +128,41 @@ AntigravityCN/
 .\src\build.bat
 ```
 
-脚本会以 `src` 为工作目录，检查 Go 与 Wails CLI，结束占用文件的 AntigravityCN 进程，按需重新生成图标与 `preload.js`，再执行 `wails build -clean -trimpath -o AntigravityCN.exe`。产物位于 `src/build/bin/AntigravityCN.exe`。
+脚本会以 `src` 为工作目录，检查 Go 环境与图标资源，结束占用文件的 AntigravityCN 进程，按需组装 `preload.js`，再执行 `go tool mygo build`。产物位于 `src/out/windows-amd64/`：
 
-`build.ps1` 支持 `-NoPause`（结束时不等回车）、`-ForceIcon`（强制重新生成图标）、`-CopyToRoot`（将产物复制到 `src/AntigravityCN.exe`）。
+- `AntigravityCN.exe`：便携版可执行程序
+- `antigravitycn-setup-4.0.0-amd64.exe`：MyGo 内置 NSIS 安装包
 
-构建安装包：
+`build.ps1` 支持 `-NoPause`（结束时不等回车）、`-SkipInstaller`（跳过安装包）、`-CopyToRoot`（将便携版复制到 `src/AntigravityCN.exe`）。
+
+不通过构建脚本时，可在 `src` 目录直接执行：
 
 ```powershell
-.\src\scripts\build-installer.ps1
-.\src\scripts\build-installer.ps1 -SkipAppBuild
+go tool mygo build                  # 构建可执行程序与安装包
+go tool mygo build -skip-installer  # 仅构建可执行程序
+go tool mygo dev                    # 开发模式运行
+go tool mygo vet .                  # 静态检查
 ```
-
-需要安装 NSIS（`makensis.exe`），输出为 `src/build/bin/AntigravityCN-Setup-4.0.0.exe`。该脚本也支持 `-ForceIcon`。不通过构建脚本时，可在 `src` 目录直接执行 `wails build -clean -trimpath -o AntigravityCN.exe`；前端单独构建可在 `src/frontend` 运行 `npm install` 与 `npm run build`。
 
 ### 测试与维护
 
 ```powershell
 cd src
 go test ./...
+go tool mygo vet .
 
 cd ..
 node src/scripts/test_engine.js
 ```
 
-`test_engine.js` 会用 Node VM 加载 `preload.js` 并断言翻译规则、上下文判定与思考链隔离等行为，运行前会自动组装 `preload.js`。
+`go test ./...` 包含基于 `ui.NewTester` 的原生界面渲染与交互测试。`test_engine.js` 会用 Node VM 加载 `preload.js` 并断言翻译规则、上下文判定与思考链隔离等行为，运行前会自动组装 `preload.js`。
 
 - `node src/scripts/build_preload.js`：将 `src/patches/src/preload/` 的 5 个模块组装为 `src/patches/preload.js`。
 - `node src/scripts/audit_locales.js`：检查词典中的跨文件重复、末尾标点变体与连字符变体。
 - `node src/scripts/prune_locales.js [--write]`：对照当前 Antigravity 前端包审计并清理失效词条，默认仅预览。
 - `python src/scripts/sort_locales.py`：按不区分大小写的键名排序词典文件。
-- 在 `src/frontend` 运行 `npm run build:icons`：重建 Material Symbols 图标字体子集（需要网络）。
+
+界面图标统一采用第三方 Material Symbols Rounded 图标库（SVG 位于 `src/assets/icons/`），通过 `src/icons.go` 内嵌使用。
 
 修改词典请直接编辑 `src/patches/locales/zh-CN/` 下的模块文件；词典在安装补丁时动态合并，无需编译。修改汉化引擎请编辑 `src/patches/src/preload/` 下的模块，再运行 `node src/scripts/build_preload.js`（`test_engine.js` 与 `build.ps1` 也会自动组装）；不要直接编辑生成的 `src/patches/preload.js`。
 
