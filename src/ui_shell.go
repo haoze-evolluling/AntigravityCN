@@ -22,7 +22,7 @@ func (a *app) view() {
 		return c.Size().Get().Width < 980
 	})
 	contentMinHeight := ui.NewMemo(func() float32 {
-		return c.Size().Get().Height - 78
+		return c.Size().Get().Height - titlebarHeight - 34
 	})
 
 	// 弹窗通过 Esc 或点击外部关闭时，同步清理待执行动作并记录取消日志。
@@ -34,17 +34,22 @@ func (a *app) view() {
 
 	a.toastViewport()
 
-	ui.Row().Style(
+	ui.Column().Style(
 		s.Width(s.Fill), s.Height(s.Fill),
 		s.Background(cSurface), s.Overflow(s.Clip),
 	).Children(func() {
-		a.sidebar(narrow)
-		ui.Column().Style(
-			s.Grow(1), s.Height(s.Fill), s.MinWidth(0),
-			s.Background(cSurface), s.Overflow(s.Clip),
+		a.titlebar()
+		ui.Row().Style(
+			s.Width(s.Fill), s.Grow(1), s.MinHeight(0),
+			s.Direction(s.Horizontal),
 		).Children(func() {
-			a.titlebar()
-			a.content(narrow, contentMinHeight)
+			a.sidebar(narrow)
+			ui.Column().Style(
+				s.Grow(1), s.Height(s.Fill), s.MinWidth(0),
+				s.Background(cSurface), s.Overflow(s.Clip),
+			).Children(func() {
+				a.content(narrow, contentMinHeight)
+			})
 		})
 	})
 
@@ -58,6 +63,7 @@ func (a *app) sidebar(narrow *ui.Memo[bool]) {
 		s.Background(cSurfaceContainerLow),
 		s.BorderWidth(0, 1, 0, 0), s.BorderColor(cOutlineVariant),
 		s.Padding(14, 10),
+		s.Gap(4),
 		s.Overflow(s.Clip),
 		s.Width(func() s.Length {
 			if narrow.Get() {
@@ -73,37 +79,8 @@ func (a *app) sidebar(narrow *ui.Memo[bool]) {
 		}),
 		ui.Animate(sidebarTransition),
 	).Children(func() {
-		ui.Row().Style(
-			s.Width(s.Fill), s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(10),
-			s.BorderWidth(0, 0, 1, 0), s.BorderColor(cOutlineVariant),
-			s.Dynamic(func() s.Attr {
-				if narrow.Get() {
-					return s.Of(s.Justify(s.Center), s.Padding(8, 0, 16, 0))
-				}
-				return s.Of(s.Justify(s.Start), s.Padding(8, 8, 14, 8))
-			}),
-		).DragWindow().Children(func() {
-			ui.Image(icLogo).Fit(ui.Contain).Style(s.Width(32), s.Height(32), s.NoShrink(true))
-			ui.Show(func() bool { return !narrow.Get() }, func() {
-				ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
-					ui.Text("AntigravityCN").Style(
-						s.FontSize(14), s.FontWeight(s.Medium), s.LetterSpacing(0.15),
-						s.LineHeight(1.2), s.TextColor(cOnSurface), s.SingleLine(true),
-					)
-					ui.Row().Style(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(6), s.MarginTop(3)).Children(func() {
-						ui.Text("汉化工具").Style(
-							s.FontSize(11), s.FontWeight(s.Medium), s.LetterSpacing(0.5),
-							s.LineHeight(14.0 / 11.0), s.TextColor(cOnSurfaceVariant),
-						)
-						mdBadge(appVersionLabel, "default", false, s.FontSize(9.5), s.Padding(1, 7))
-					})
-				})
-			})
-		})
-		ui.Column().Style(s.Width(s.Fill), s.Gap(4), s.MarginTop(14), s.Grow(1)).Children(func() {
-			a.navItem("dashboard", "汉化", "汉化管理", icTranslate, narrow)
-			a.navItem("settings", "设置", "偏好设置", icSettings, narrow)
-		})
+		a.navItem("dashboard", "汉化", "汉化管理", icTranslate, narrow)
+		a.navItem("settings", "设置", "偏好设置", icSettings, narrow)
 	})
 }
 
@@ -149,76 +126,32 @@ func (a *app) navItem(id, label, tip string, icon *ui.SVG, narrow *ui.Memo[bool]
 	})
 }
 
-// titlebar 构建自定义标题栏（面包屑 + 窗口控制）。
+// titlebarHeight 是标题栏高度，与窗口选项 TitleBarHeight 保持一致。
+const titlebarHeight = 48
+
+// titlebar 构建贯穿窗口宽度的标题栏：左侧品牌信息，右侧由系统绘制窗口控制按钮。
 func (a *app) titlebar() {
-	ui.Row().Style(
-		s.Width(s.Fill), s.Height(44), s.MinHeight(44), s.Padding(0, 16),
-		s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.SpaceBetween),
+	bar := a.ctx.TitleBar()
+	ui.Row().DragWindow().Style(
+		s.Width(s.Fill), s.Height(titlebarHeight), s.MinHeight(titlebarHeight),
+		s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(10),
+		s.NoShrink(true),
 		s.Background(cSurfaceContainerLow),
 		s.BorderWidth(0, 0, 1, 0), s.BorderColor(cOutlineVariant),
+		s.Dynamic(func() s.Attr {
+			return s.Padding(0, bar.Get().Right, 0, 16)
+		}),
 	).Children(func() {
-		ui.Row().Style(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(6)).Children(func() {
-			ui.Text(func() string {
-				if a.page.Get() == "settings" {
-					return "设置"
-				}
-				return "汉化"
-			}).Style(s.FontSize(13), s.FontWeight(s.Medium), s.LetterSpacing(0.1), s.TextColor(cOnSurface))
-			ui.Text("·").Style(s.FontSize(12), s.TextColor(cOnSurfaceVariant))
-			ui.Text(func() string {
-				if a.page.Get() == "settings" {
-					return "外观主题与项目信息"
-				}
-				return "操作面板与运行日志"
-			}).Style(s.FontSize(12), s.TextColor(cOnSurfaceVariant))
-		})
-
-		// 中间空白区域用于拖动窗口。
-		ui.Box().Style(s.Grow(1), s.Height(s.Fill)).DragWindow()
-
-		ui.Row().Style(s.Direction(s.Horizontal), s.Align(s.Center), s.Gap(4)).Children(func() {
-			ui.ButtonBase().
-				Label("最小化").
-				Tooltip("最小化").
-				OnClick(a.minimizeWindow).
-				Style(windowCtrlStyle(false)).
-				Children(func() {
-					ui.Icon(icMinimize).Style(s.Width(15), s.Height(15))
-				})
-
-			ui.ButtonBase().
-				Label(func() string {
-					if a.isMaximized.Get() {
-						return "还原窗口"
-					}
-					return "最大化"
-				}).
-				Tooltip(func() string {
-					if a.isMaximized.Get() {
-						return "还原窗口"
-					}
-					return "最大化"
-				}).
-				MaximizeButton().
-				OnClick(a.toggleMaximize).
-				Style(windowCtrlStyle(false)).
-				Children(func() {
-					ui.Show(func() bool { return a.isMaximized.Get() }, func() {
-						ui.Icon(icRestore).Style(s.Width(15), s.Height(15))
-					}, func() {
-						ui.Icon(icMaximize).Style(s.Width(14), s.Height(14))
-					})
-				})
-
-			ui.ButtonBase().
-				Label("关闭").
-				Tooltip("关闭").
-				OnClick(a.closeWindow).
-				Style(windowCtrlStyle(true)).
-				Children(func() {
-					ui.Icon(icClose).Style(s.Width(15), s.Height(15))
-				})
-		})
+		ui.Image(icLogo).Fit(ui.Contain).Style(s.Width(24), s.Height(24), s.NoShrink(true))
+		ui.Text("AntigravityCN").Style(
+			s.FontSize(14), s.FontWeight(s.Medium), s.LetterSpacing(0.15),
+			s.LineHeight(1.2), s.TextColor(cOnSurface), s.SingleLine(true), s.NoShrink(true),
+		)
+		ui.Text("汉化工具").Style(
+			s.FontSize(11.5), s.FontWeight(s.Medium), s.LetterSpacing(0.4),
+			s.LineHeight(1.2), s.TextColor(cOnSurfaceVariant), s.NoShrink(true),
+		)
+		mdBadge(appVersionLabel, "default", false, s.FontSize(9.5), s.Padding(1, 7))
 	})
 }
 

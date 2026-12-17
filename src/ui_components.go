@@ -285,23 +285,6 @@ func iconButton(icon *ui.SVG, iconSize, size float32, label string, onClick func
 	return el
 }
 
-// windowCtrlStyle 返回标题栏窗口控制按钮的样式。
-func windowCtrlStyle(close bool) s.Attr {
-	hoverBg, hoverFg := cSurfaceContainerHighest, cOnSurface
-	if close {
-		hoverBg, hoverFg = cError, cOnError
-	}
-	return s.Of(
-		s.Width(34), s.Height(30), s.Radius(4),
-		s.Direction(s.Horizontal), s.Align(s.Center), s.Justify(s.Center),
-		s.Background(s.Transparent), s.TextColor(cOnSurfaceVariant),
-		s.Cursor(s.CursorPointer), s.NoShrink(true),
-		s.Hover(s.Background(hoverBg), s.TextColor(hoverFg)),
-		s.Pressed(s.Background(hoverBg)),
-		ui.Animate(buttonTransition),
-	)
-}
-
 // pageStyle 返回页面容器的公共样式。
 func pageStyle(maxWidth float32, minH *ui.Memo[float32]) s.Attr {
 	return s.Of(

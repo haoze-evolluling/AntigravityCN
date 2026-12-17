@@ -67,7 +67,6 @@ type app struct {
 	themeMode     *ui.Signal[string]
 	showConflict  *ui.Signal[bool]
 	pendingAction *ui.Signal[string]
-	isMaximized   *ui.Signal[bool]
 
 	nextLogID  int
 	refreshSeq int
@@ -85,7 +84,6 @@ func newApp(patchesFS fs.FS, dataDir string) *app {
 		themeMode:     ui.NewSignal(loadThemeMode(dataDir)),
 		showConflict:  ui.NewSignal(false),
 		pendingAction: ui.NewSignal(""),
-		isMaximized:   ui.NewSignal(false),
 	}
 }
 
@@ -98,18 +96,14 @@ func (a *app) start() {
 		Height:            680,
 		MinWidth:          900,
 		MinHeight:         600,
-		TitleBarStyle:     mygo.TitleBarHidden,
-		HideWindowButtons: true,
-		Transparent:       true,
-		Vibrancy:          mygo.VibrancyMica,
-		BackgroundColor:   "#0f131a",
-		Content:           ui.View(a.view),
+		TitleBarStyle:   mygo.TitleBarHidden,
+		TitleBarHeight:  titlebarHeight,
+		Transparent:     true,
+		Vibrancy:        mygo.VibrancyMica,
+		BackgroundColor: "#0f131a",
+		Content:         ui.View(a.view),
 	})
 	a.win = win
-	a.isMaximized.Set(win.IsMaximized())
-	win.OnMaximize(func() { a.post(func() { a.isMaximized.Set(true) }) })
-	win.OnUnmaximize(func() { a.post(func() { a.isMaximized.Set(false) }) })
-	win.OnRestore(func() { a.post(func() { a.isMaximized.Set(false) }) })
 	a.loadInitialState()
 }
 
@@ -424,24 +418,6 @@ func (a *app) openExternalUrl(url string) {
 		a.ctx.OpenURL(url)
 	}
 	a.toast("已在浏览器中打开链接")
-}
-
-func (a *app) minimizeWindow() {
-	if a.win != nil {
-		a.win.Minimize()
-	}
-}
-
-func (a *app) toggleMaximize() {
-	if a.win != nil {
-		a.win.ToggleMaximize()
-	}
-}
-
-func (a *app) closeWindow() {
-	if a.win != nil {
-		a.win.Close()
-	}
 }
 
 func (a *app) handleApply() {

@@ -31,7 +31,6 @@ func TestDashboardView(t *testing.T) {
 
 	for _, want := range []string{
 		"AntigravityCN", "汉化工具", "v4.0", "汉化", "设置",
-		"操作面板与运行日志",
 		"本地汉化管理", "汉化工作台", "已汉化",
 		"当前为简体中文界面，可更新补丁或随时还原官方英文原版。",
 		"汉化状态", "简体中文补丁已安装",
@@ -110,7 +109,6 @@ func TestSettingsAndThemeSwitch(t *testing.T) {
 		t.Fatalf("page = %q, want settings", a.page.Peek())
 	}
 	for _, want := range []string{
-		"外观主题与项目信息",
 		"外观", "选择适合当前环境与使用习惯的界面主题。",
 		"帮助与关于", "了解备份与还原机制，或访问项目开源仓库。",
 		"外观主题", "选择 Material Design 3 的色彩与深浅模式", "当前：跟随系统",
